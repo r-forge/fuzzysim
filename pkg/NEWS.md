@@ -1,4 +1,22 @@
-# Version 4.54
+# Version 4.55
+#### (Committed 2026-07-23)
+
+### Other modified files:
+
+### Modified functions:
+
+* pairwiseRangemaps
+    - 'rangemaps' can now be either file names or a list of SpatVectors
+    - error if 'rangemaps' are not all polygons
+    - use terra::aggregate() to prevent topological errors
+    - new arguments 'buffer' and 'unit' to pass to 'terra'
+    - default output 'filename' now appends date and time
+
+* biasLayer.Rd, selectAbsences.Rd
+    - cite El-Gabbas (2026) bias layers
+
+
+# Version 4.54 -> CRAN
 #### (Committed 2026-04-21)
 
 ### Modified functions:

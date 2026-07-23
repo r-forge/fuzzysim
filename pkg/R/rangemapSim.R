@@ -10,7 +10,7 @@ rangemapSim <- function(rangemap.matrix,
   n.rangemaps <- ncol(rangemap.matrix)
   rangemap.names <- colnames(rangemap.matrix)
   sim.matrix <- matrix(nrow = n.rangemaps, ncol = n.rangemaps, dimnames = list(rangemap.names, rangemap.names))
-  lower.inds <- fuzzySim::triMatInd(rangemap.matrix, lower = TRUE, list = TRUE)
+  lower.inds <- triMatInd(rangemap.matrix, lower = TRUE, list = TRUE)
 
   for (i in lower.inds) {
     area1 <- rangemap.matrix[i[1], i[1]]

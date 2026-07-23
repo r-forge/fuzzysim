@@ -66,6 +66,8 @@ abselect <- selectAbsences(data = rotif.env, sp.cols = "Burceo",
 coord.cols = c("Longitude", "Latitude"), mult.p = 1.5, seed = 123)
 
 \dontrun{
+data(rotif.env)
+
 abselect <- selectAbsences(data = rotif.env, sp.cols = "Burceo",
 coord.cols = c("Longitude", "Latitude"), max.dist = 18)
 
@@ -111,5 +113,11 @@ coord.cols = c("Longitude", "Latitude"), n = sum(rotif.env$Burceo),
 bias = kernel_density)
 
 terra::plot(kernel_density, alpha = 0.3, add = TRUE)
+
+
+# try also the sampling effort layers published in:
+# El-Gabbas A. 2026. A Global, Taxon-Stratified, High-Resolution Sampling-Effort
+# Dataset From GBIF for Bias-Aware Ecological Modelling. Diversity and
+# Distributions 32(5): e70205. https://doi.org/10.1111/ddi.70205.
 }
 }

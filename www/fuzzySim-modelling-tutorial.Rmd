@@ -1,26 +1,32 @@
 ---
-title: "A quick guide to species distribution modelling with *fuzzySim*"
+title: "A quick guide to species distribution modelling with `fuzzySim`"
 author: "A. Marcia Barbosa (https://modtools.wordpress.com)"
 date: "updated 11 Jul 2023"
 output: html_document
 ---
 
-*fuzzySim* is an R package initially designed for computing fuzzy similarity in species distributions. Meanwhile, it can also produce fuzzy species occurrence data to calculate fuzzy similarity from. Among the most widely used methods to produce such fuzzy occurrence data is **generalized linear modeling of species presence-absence records**, which can provide both **occurrence probability** and **environmental favourability**. This tutorial will explore such modelling and its applications.
+`fuzzySim` is an R package initially designed for computing fuzzy similarity in species distributions. To get there, it can also produce fuzzy species occurrence data from which to calculate fuzzy similarity. Among the most widely used methods to produce such fuzzy occurrence data is **species distribution modelling** based on **presence-(pseudo)absence** records, which can provide both **occurrence probability** and **environmental favourability**. This tutorial will explore such modelling and its applications.
 
-Note that these procedures can be **applied to any other modelling techniques that produce presence probability**. Generalized Linear Models (**GLMs**) are used **just as an example** which is available in base R.
+Note that these procedures can be **applied to any other presence/absence modelling techniques that produce presence probability**, such as GAM, GBM, Random Forests or BART. Generalized Linear Models (**GLMs**) are used here **as an example** which is available in base R.
 
 
-## Installing and loading *fuzzySim*
+## Installing and loading `fuzzySim`
 
-The ***fuzzySim*** package works within the free and open-source R statistical software, so you first need to **download, install and open R** (available at <http://www.r-project.org>). In this tutorial, in `monospaced` font are the commands that you need to run. For commands that generate visible results in the R console, these are usually shown below them, preceded by hash marks (##). Note that all **commands are case-sensitive**, so you must respect upper- and lower-case letters; that you must always use **straight** (`'`, `"`) **rather than curly quotes and apostrophes**; and that **R is only ready to receive a new command when there's a prompt sign (>) at the end of the R console**; if not, it's still waiting for an operation to be finished or for you to complete a previous command -- watch out for unclosed parentheses or such.
+The **`fuzzySim`** package works within the free and open-source R statistical software, so you first need to **download, install and open R** (available at <http://www.r-project.org>). In this tutorial, in `monospaced` font are the commands that you need to run. For commands that generate visible results in the R console, these are usually shown below them, preceded by hash marks (##). Note that all **commands are case-sensitive**, so you must respect upper- and lower-case letters; that you must always use **straight** (`'`, `"`) **rather than curly quotes and apostrophes**; and that **R is only ready to receive a new command when there's a prompt sign (>) at the end of the R console**; if not, it's still waiting for an operation to be finished or for you to complete a previous command -- watch out for unclosed parentheses or such, and press *Esc* for a fresh prompt.
 
-**Install *fuzzySim*** by running the command below in R (when connected to the internet):
+**Install `fuzzySim`** by running the command below in R (when connected to the internet):
 
 ```{r, eval=FALSE}
 install.packages("fuzzySim")
 ```
 
-You only need to install the package once (for each version of the package or of R), but you need to **load it every time you open a new R session** in which you intend to use *fuzzySim* (no need for an internet connection anymore), by getting it from your R library with the following command:
+If you instead need the latest development version of the package, install it from R-Forge:
+
+```{r, eval=FALSE}
+install.packages("fuzzySim", repos = "http://R-Forge.R-project.org")
+```
+
+You only need to install the package once (for each version of the package or of R), but you need to **load it every time you open a new R session** in which you intend to use `fuzzySim` (no need for an internet connection anymore), by getting it from your R library with the following command:
 
 ```{r, warning=FALSE, message=FALSE}
 library(fuzzySim)
@@ -29,18 +35,32 @@ library(fuzzySim)
 
 ## Preparing and modelling the data
 
->**NOTE**: This package works with species occurrence data in presence-absence tables. If your data are point occurrences and raster maps, check out [this blog post](https://modtools.wordpress.com/2020/02/11/fuzzysim-updated-to-3-0-on-cran/) on how to convert them into tabular presence-absence data.
+For species distribution modelling, you'll need a table with species presences and (pseudo)absences in *wide* format, i.e., one species per column with its presences and non-presences as ones and zeros. If your data are in *long* format, with all species in the same column, check out `help(splist2presabs)` for a way to convert them. You'll also need the values of a set of predictor variables to use in the model(s). For an example of how your data should be organised, look at the *rotif.env* sample dataset that comes with `fuzzySim` (a global dataset of rotifer distribution records published with [this article](http://onlinelibrary.wiley.com/doi/10.1111/j.1600-0587.2011.06850.x/abstract)). You can load this example dataset in your R session with `data(rotif.env)`.
 
-For species distribution modelling, you'll need a table with species presences and absences in *wide* format, i.e., one species per column and their presences and absences as ones and zeros; if your data are in *long* format, with all species in the same column, check out `help(splist2presabs)` for a way to convert them. You'll also need the values of a set of predictor variables to use in the model(s). For an example of how your data should be organised, look at the *rotif.env* sample dataset that comes with *fuzzySim* (a global dataset of rotifer distribution records published with [this article](http://onlinelibrary.wiley.com/doi/10.1111/j.1600-0587.2011.06850.x/abstract)). The following command will load this dataset in your R session:
+Increasingly often, datasets for species distribution models are obtained from **occurrence points and raster variables**. The `fuzzySim` package now implements methods to convert such data into a table with the necessary format for modeling. Let's use the `geodata` package to download some occurrence data for an example species, as well as some bioclimatic variables:
 
 ```{r}
-data(rotif.env)
+library(geodata)
+
+occ_raw <- geodata::sp_occurrence(genus = "Galemys",
+                                  fixnames = FALSE)
+
+vars <- geodata::worldclim_global(var = "bio", res = 5, path = tempdir())  # change the path if you want to keep the variables for future R sessions
 ```
 
-You can get more information on this dataset with the following command, which should open an R Documentation window:
+Let's now clean the species occurrences from the most common errors in biodiversity databases:
 
-```{r, eval=FALSE}
-help(rotif.env)
+```{r}
+occ_clean <- fuzzySim::cleanCoords(data = occ_raw, 
+                                   coord.cols = c("decimalLongitude", "decimalLatitude"), 
+                                   uncert.col = "coordinateUncertaintyInMeters",
+                                   uncert.limit = 10000, 
+                                   year.col = "year", 
+                                   year.min = 1970, 
+                                   abs.col = "occurrenceStatus", 
+                                   plot = FALSE)
+
+occ_coords <- occ_clean[ , c("decimalLongitude", "decimalLatitude")]
 ```
 
 Now **look at the first rows** of this dataset:
@@ -55,7 +75,7 @@ Show the **column names** of this dataset, to see which columns contain the spec
 names(rotif.env)
 ```
 
-You can see that predictor variables are in columns 5 to 17 and species presence/absence data are in columns 18 to 47. You can **get distribution models for multiple species simultaneously** with the *multGLM* function of *fuzzySim*. You must specify the name of the dataset, the names or index numbers of the columns containing the species data and the variables, and optionally the name or index number of the column containing the row identifiers. There are a number of additional options on how to select variables for the models; the following command will create an object named *rotif.mods* containing models built for each of these species with the default *multGLM* settings:
+You can see that predictor variables are in columns 5 to 17 and species presence/absence data are in columns 18 to 47. You can **get distribution models for multiple species simultaneously** with the *multGLM* function of `fuzzySim`. You must specify the name of the dataset, the names or index numbers of the columns containing the species data and the variables, and optionally the name or index number of the column containing the row identifiers. There are a number of additional options on how to select variables for the models; the following command will create an object named *rotif.mods* containing models built for each of these species with the default *multGLM* settings:
 
 ```{r, results='hide', message=FALSE}
 rotif.mods <- multGLM(data = rotif.env, sp.cols = 18:47, var.cols = 5:17, id.col = 1)
@@ -168,7 +188,7 @@ mydata <- read.table("mydata.txt", header = TRUE, sep = "\t")
 
 As noted above, if your data are point occurrences and raster maps, you can check out [this blog post](https://modtools.wordpress.com/2020/02/11/fuzzysim-updated-to-3-0-on-cran/) on how to convert them into tabular presence-absence data.
 
-Then reproduce the operations above, but replacing *rotif.env* with *mydata* (or whatever name you've assigned in the above command) and specifying your column index numbers accordingly. If you use *fuzzySim* in publications, please **cite the paper**:
+Then reproduce the operations above, but replacing *rotif.env* with *mydata* (or whatever name you've assigned in the above command) and specifying your column index numbers accordingly. If you use `fuzzySim` in publications, please **cite the paper**:
 
 > Barbosa A.M. (2015) fuzzySim: applying fuzzy logic to binary similarity indices in ecology. *Methods in Ecology and Evolution*, 6: 853-858 (DOI: [10.1111/2041-210X.12372](http://onlinelibrary.wiley.com/doi/10.1111/2041-210X.12372/abstract)).
 

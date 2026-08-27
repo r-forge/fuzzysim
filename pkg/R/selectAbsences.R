@@ -1,5 +1,5 @@
 selectAbsences <- function(data, sp.cols, coord.cols = NULL, CRS = NULL, min.dist = NULL, max.dist = NULL, n = NULL, mult.p = NULL, bias = FALSE, bunch = FALSE, dist.mat = NULL, seed = NULL, plot = !is.null(coord.cols), df = TRUE, verbosity = 2) {
-  # version 2.1 (21 Dec 2024)
+  # version 2.2 (29 Jul 2026)
 
   if (length(sp.cols) > 1) stop("Sorry, this function is currently implemented for only one 'sp.col' at a time.")
   if (bunch == TRUE) stop("Sorry, 'bunch=TRUE' is still pending implementation.")
@@ -110,21 +110,23 @@ selectAbsences <- function(data, sp.cols, coord.cols = NULL, CRS = NULL, min.dis
 
     } else {
 
-      if ("terra" %in% .packages(all.available = TRUE) && !inherits(data_in, "SpatVector")) {  # for better-shaped plot
-        data_in_sv <- terra::vect(data_in, geom = coord.cols, keepgeom = TRUE)
-        # data_sv <- terra::vect(data, geom = coord.cols, keepgeom = TRUE)
-        terra::plot(data_in_sv[data.frame(data_in_sv[ , sp.cols]) == 0, ],
-                    ext = terra::ext(data_in_sv),
+      if ("terra" %in% .packages(all.available = TRUE) && !inherits(data_in, "SpatVector")) {  # for better-shaped spatial plot
+        data_in <- terra::vect(data_in, geom = coord.cols, keepgeom = TRUE)
+        terra::plot(data_in[data.frame(data_in[ , sp.cols]) == 0, ],
+                    ext = terra::ext(data_in),
                     pch = 20, cex = 0.1, col = "orange")
         terra::points(data[data.frame(data[ , sp.cols]) == 0, coord.cols],
                       pch = "-", col = "red")
         terra::points(data[data.frame(data[ , sp.cols]) == 1, coord.cols],
                       pch = "+", col = "blue")
-      } else {
-        xrange <- range(data_in[ , coord.cols[1]], na.rm = TRUE)
-        yrange <- range(data_in[ , coord.cols[2]], na.rm = TRUE)
-        plot(data.frame(data_in)[data.frame(data_in)[ , sp.cols] == 0, coord.cols],
-             xlim = xrange, ylim = yrange,
+      } else {  # if data_in is SpatVector
+        # xrange <- range(data_in[ , coord.cols[1]], na.rm = TRUE)
+        # yrange <- range(data_in[ , coord.cols[2]], na.rm = TRUE)
+        xrange <- range(terra::crds(data_in)[ , 1], na.rm = TRUE)
+        yrange <- range(terra::crds(data_in)[ , 2], na.rm = TRUE)
+        # plot(data.frame(data_in)[data.frame(data_in)[ , sp.cols] == 0, coord.cols],
+        plot(data_in[data.frame(data_in)[ , sp.cols] == 0, ],
+             ext = c(xrange, yrange),
              pch = 20, cex = 0.1, col = "orange")
         points(data[data[ , sp.cols] == 0, coord.cols],
                pch = "-", col = "red")

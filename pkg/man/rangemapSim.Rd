@@ -7,28 +7,28 @@ Pairwise similarity between rangemaps
 Calculate pairwise similarity among rangemaps from a matrix of their areas of intersection and union
 }
 \usage{
-rangemapSim(rangemap.matrix, total.area, 
-method = c("Jaccard", "Sorensen", "Simpson", "Baroni"), 
-diag = FALSE, upper = FALSE, verbosity = 2)
+rangemapSim(rangemap.matrix, total.area,
+method = c("Jaccard", "Sorensen", "Simpson", "Baroni"),
+diag = FALSE, upper = FALSE, verbosity = 0)
 }
 \arguments{
   \item{rangemap.matrix}{
 a matrix like the one produced by function \code{\link{pairwiseRangemaps}}, containing the areas of pairwise intersection among rangemaps in the lower triangle, individual rangemap areas in the diagonal, and pairwise union areas in the upper diagonal.
 }
   \item{total.area}{
-numeric value indicating the total size of the study area, in the same units as the areas in the \code{rangemap.matrix}. Used only if 'method' uses shared absences (as is the case of "Baroni")
+[if 'method' uses shared absences (as is the case of "Baroni")] \code{\link[terra:SpatVector]{terra::SpatVector}} polygon delimiting the study region (same as the 'region' argument provided to \code{\link{pairwiseRangemaps}}); or a numeric value indicating the total size of the study area, in the same units as \code{rangemap.matrix}.
 }
   \item{method}{
-character value indicating the similarity index to use. Currently implemented indices are "Jaccard", "Sorensen", "Simpson" and "Baroni". The default is the first one.
+character value indicating the similarity index to use. Currently implemented indices are "Jaccard" (default), "Sorensen", "Simpson" and "Baroni".
 }
   \item{diag}{
-logical value indicating if the diagonal of the resulting matrix should be filled
+logical value (default FALSE) indicating if the diagonal of the resulting matrix should be filled.
 }
   \item{upper}{
-logical value indicating if the upper triangle of the resulting matrix should be filled (symmetrical to the lower triangle)
+logical value (default FALSE) indicating if the upper triangle of the resulting matrix should be filled (symmetrical to the lower triangle).
 }
   \item{verbosity}{
-integer number indicating the amount of messages to display.
+integer number (default 0) indicating the volume of messages to display.
 }
 }
 \details{

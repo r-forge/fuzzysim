@@ -1,16 +1,66 @@
-# Version 4.55
-#### (Committed 2026-07-23)
+# Version 4.58
+#### (Committed 2026-08-04)
 
-### Other modified files:
+### New functions:
+
+* clampVars
+
+
+# Version 4.57
+#### (Committed 2026-07-29)
 
 ### Modified functions:
 
 * pairwiseRangemaps
+    - add try() to write.csv(), to prevent failure if file cannot be saved (bug report by Jose C. Guerrero)
+
+* rangemapSim
+    - match.arg() to prevent error if 'method' not specified
+    - 'verbosity' default 0 to avoid message repetitions
+
+* selectAbsences
+    - output plot SpatVector if 'terra' available (was incompletely implemented)
+
+* corSelect
+    - accommodate SpatRaster 'data' (pending implementation of 'sp.cols' in this case)
+
+
+### Other modified files:
+
+* simMat.Rd
+    - simplify plotting examples
+
+
+# Version 4.56
+#### (Committed 2026-07-27)
+
+### Modified functions:
+
+* pairwiseRangemaps
+    - terra::wrap() and terra::unwrap() to prevent error if Ncpu > 1 (bug report by Jose C. Guerrero)
+    - add 'region' argument
+    - remove recent 'unit' argument, to prevent inconsistent use
+    - "R_chunks_IN-PROGRESS" and "R_chunks_FINISH" folder names suffixed with [date_time] to avoid name repetition
+
+* rangemapSim
+    - 'total.area' can be a polygon SpatVector (like 'region' above)
+
+
+# Version 4.55
+#### (Committed 2026-07-23)
+
+### Modified functions:
+
+* pairwiseRangemaps
+    - use terra::aggregate() to prevent topological errors (bug report by Jose C. Guerrero)
     - 'rangemaps' can now be either file names or a list of SpatVectors
     - error if 'rangemaps' are not all polygons
-    - use terra::aggregate() to prevent topological errors
-    - new arguments 'buffer' and 'unit' to pass to 'terra'
-    - default output 'filename' now appends date and time
+    - names in output matrix as in input (no replacing spaces with "_")
+    - new optional arguments 'buffer' and 'unit' to pass to 'terra'
+    - default output 'filename' suffixed with [date_time] to avoid name repetition
+
+
+### Other modified files:
 
 * biasLayer.Rd, selectAbsences.Rd
     - cite El-Gabbas (2026) bias layers
@@ -663,7 +713,7 @@
 ### Modified functions:
 
 * corSelect
-    - fixed incorrect use of all.equal() to compare results between different 'select' criteria (thanks to bug report by Jose Carlos Guerrero)
+    - fixed incorrect use of all.equal() to compare results between different 'select' criteria (bug report by Jose C. Guerrero)
 
 
 ### Other modified files:
@@ -912,7 +962,7 @@
     - total N variables now reported when TSA=TRUE (i.e. "... 46 with the spatial trend variable" instead of just "...plus the spatial trend variable")
 
 * modelTrim
-    - added family <- family(model) when method = "summary", as per bug report by J.C.Guerrero email 30/12/2022
+    - added family <- family(model) when method = "summary" (bug report by Jose C. Guerrero, email 30/12/2022)
 
 
 # Version 4.9.2 

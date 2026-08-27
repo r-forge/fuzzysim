@@ -380,9 +380,8 @@ versions of these packages:</p>
 <pre class="r"><code># install.packages(&quot;fuzzySim&quot;)
 # install.packages(&quot;terra&quot;)</code></pre>
 <p>Now load the required packages:</p>
-<pre class="r"><code>library(terra)</code></pre>
-<pre><code>## terra 1.9.41</code></pre>
-<pre class="r"><code>library(fuzzySim)</code></pre>
+<pre class="r"><code>library(terra)
+library(fuzzySim)</code></pre>
 <p>We’ll need some polygon rangemaps to compare. Here we’ll use the
 <em>Alytes</em> toad rangemaps taken from IUCN (2026) as an example.</p>
 <pre class="r"><code>rangemaps &lt;- terra::vect(&quot;https://github.com/AMBarbosa/fuzzySim/raw/refs/heads/master/Alytes.gpkg&quot;)
@@ -435,8 +434,11 @@ rangemap_jac</code></pre>
 ## Alytes maurus                   1                 0        0.000000e+00
 ## Alytes muletensis               0                 1        0.000000e+00
 ## Alytes obstetricans             0                 0        1.000000e+00</code></pre>
-<p>You can plot a visual representation of the similarity matrix
-e.g. with:</p>
+<p>You can plot a visual representation of the similarity matrix. Note
+that colour intensity below is based on quantiles and not proportional
+to the actual similarities, to allow visualizing the very small values.
+You can compare this figure, namely the most similar species, with the
+rangemaps shown above.</p>
 <pre class="r"><code>heatmap(rangemap_jac, 
         col = hcl.colors(100, &quot;Lajolla&quot;),
         breaks = quantile(rangemap_jac, seq(0, 1, 0.01)),

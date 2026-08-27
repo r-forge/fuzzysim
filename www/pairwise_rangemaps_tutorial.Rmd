@@ -16,7 +16,7 @@ Functions to calculate the areas of pairwise intersection and union between rang
 
 Now load the required packages:
 
-```{r}
+```{r, message=FALSE}
 library(terra)
 library(fuzzySim)
 ```
@@ -44,7 +44,7 @@ rangemap_jac <- rangemapSim(rangemap_matrix)
 rangemap_jac
 ```
 
-You can plot a visual representation of the similarity matrix e.g. with:
+You can plot a visual representation of the similarity matrix. Note that colour intensity below is based on quantiles and not proportional to the actual similarities, to allow visualizing the very small values. You can compare this figure, namely the most similar species, with the rangemaps shown above.
 
 ```{r}
 heatmap(rangemap_jac, 

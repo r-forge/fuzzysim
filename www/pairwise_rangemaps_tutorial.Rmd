@@ -62,10 +62,11 @@ For a more formal grouping of the rangemaps into (optionally fuzzy) chorotypes, 
 Check out the help files of these functions (e.g. `help(pairwiseRangemaps)`; `help(rangemapSim)`) for additional options and information. You can [contact me](https://modtools.wordpress.com/barbosa) with any suggestions or concerns, but first remember to check for updates to the package or to this tutorial at <http://fuzzysim.r-forge.r-project.org>. This tutorial was built with *RStudio* + *rmarkdown* + *knitr*. Thanks!
 
 ### References
+
 Barbosa A.M. (2015) [`fuzzySim`: applying fuzzy logic to binary similarity indices in ecology]( https://doi.org/10.1111/2041-210X.12372). *Methods in Ecology and Evolution*, 6: 853-858
 
-Barbosa A.M. & Estrada A. (2016) Calcular corotipos sin dividir el territorio en OGUs: una adaptación de los índices de similitud para su utilización directa sobre áreas de distribución. In: Gómez Zotano J., Arias García J., Olmedo Cobo J.A. & Serrano Montes J.L. (eds.), [Avances en Biogeografía. Áreas de Distribución: Entre Puentes y Barreras](https://www.tundraediciones.es/index.php?option=com_virtuemart&view=productdetails&virtuemart_product_id=119&virtuemart_category_id=25&Itemid=154&lang=es), pp. 157-163. Editorial Universidad de Granada & Tundra Ediciones, Granada (Spain)
+Barbosa A.M. & Estrada A. (2016) [Calcular corotipos sin dividir el territorio en OGUs: una adaptación de los índices de similitud para su utilización directa sobre áreas de distribución ](https://dspace.uevora.pt/rdpc/bitstream/10174/20944/1/Barbosa%2bEstrada_AvancesBiogeografia_2016.pdf). In: Gómez Zotano J., Arias García J., Olmedo Cobo J.A. & Serrano Montes J.L. (eds.), [Avances en Biogeografía. Áreas de Distribución: Entre Puentes y Barreras](https://www.tundraediciones.es/index.php?option=com_virtuemart&view=productdetails&virtuemart_product_id=119&virtuemart_category_id=25&Itemid=154&lang=es), pp. 157-163. Editorial Universidad de Granada & Tundra Ediciones, Granada (Spain)
 
-Hijmans R, Brown A, Barbosa A, Cordano E, Dyba K (2026) 'terra': Spatial Data Analysis. R package version 1.9-40, <https://rspatial.org/>.
+Hijmans R., Brown A., Barbosa A.M., Cordano E., Dyba K. (2026) 'terra': Spatial Data Analysis. R package version 1.9-40, <https://rspatial.org/>.
 
 IUCN (2026) The IUCN Red List of Threatened Species. Version 2026-1. https://www.iucnredlist.org. Accessed on August 27th, 2026.

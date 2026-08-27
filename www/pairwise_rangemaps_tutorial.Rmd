@@ -1,42 +1,71 @@
 ---
 title: "A brief tutorial on quantifying pairwise similarity between rangemaps"
 author: "A. Marcia Barbosa (https://modtools.wordpress.com)"
-date: "First published 12 February 2016; updated 23 July 2026"
+date: "First published 12 February 2016; updated 27 August 2026"
 output: html_document
 ---
 
-Similarity between rangemaps can allow the detection of **associations among species distributions**, with important applications in macroecology, biogeography, environmental conservation and management. Commonly used similarity indices use counts of species occurrences and co-occurrences in discrete localities, regions or grid cells. However, **gridding rangemaps distorts species' distribution limits**, generally **overestimating their overlap** and sometimes **overriding important geographical barriers** (Barbosa & Estrada, 2016). This tutorial shows how to calculate **similarity between ungridded rangemaps** with R. First, **download, install and open R**, which is freely available at [CRAN](https://cran.rstudio.com).
+Similarity between rangemaps can allow the detection of **associations among species distributions**, with important applications in macroecology, biogeography, environmental conservation and management. Commonly used similarity indices use counts of species occurrences and co-occurrences in discrete localities, regions or grid cells. However, **gridding rangemaps distorts species' distribution limits**, generally **overestimating their overlap** and sometimes **overriding important geographical barriers** ([Barbosa & Estrada, 2016](https://dspace.uevora.pt/rdpc/bitstream/10174/20944/1/Barbosa%2bEstrada_AvancesBiogeografia_2016.pdf)). This tutorial shows how to calculate **similarity between ungridded rangemaps** with R. First, **download, install and open [R](https://cran.rstudio.com)**.
 
-Functions to calculate the areas of pairwise intersection and union between rangemaps and to assess rangemap similarity are implemented in **R package *fuzzySim*** (Barbosa, 2015). Paste the following code (without the #) in the R console (and then press *enter*) to install a recent version of this package:
+Functions to calculate the areas of pairwise intersection and union between rangemaps and to assess rangemap similarity are implemented in **R package *fuzzySim*** (Barbosa, 2015). Functions to operate with spatial objects are implemented e.g. in **R package *terra*** (Hijmans et al., 2026). Run the following code (without the #) in the R console to install updated versions of these packages:
 
 ```{r, warning=FALSE, message=FALSE}
 # install.packages("fuzzySim")
+# install.packages("terra")
 ```
 
-Now you'll need some polygon rangemaps to compare. You can use my [**sample rangemap set**](https://www.dropbox.com/s/3k0ikq5dwlrg5ss/imagine_rangemaps.zip?dl=0) for experimenting. **Download** it to your R working directory -- find out which it is by typing `getwd()` -- and **unzip it**. You should now have some shapefiles in a **folder called "*imagine_rangemaps*" in your R working directory**. The following code will get you a matrix containing the **areas of pair-wise intersection** (in the lower triangle) **and union** (in the upper triangle) of the rangemaps in this folder (the diagonal contains the area of each individual rangemap):
+Now load the required packages:
 
-```{r, warning=FALSE, message=FALSE, eval=FALSE}
-require(fuzzySim)
-my_rangemaps <- list.files(path = "imagine_rangemaps", pattern = ".shp", full.names = TRUE)
-my_rangemaps
-rangemap_matrix <- pairwiseRangemaps(my_rangemaps, unit = "km")
+```{r}
+library(terra)
+library(fuzzySim)
+```
+
+We'll need some polygon rangemaps to compare. Here we'll use the *Alytes* toad rangemaps taken from IUCN (2026) as an example.
+
+```{r}
+rangemaps <- terra::vect("https://github.com/AMBarbosa/fuzzySim/raw/refs/heads/master/Alytes.gpkg")
+plot(rangemaps, col = 1:length(rangemaps), border = 1:length(rangemaps), alpha = 0.5)
+text(rangemaps, "SCI_NAME", col = 1:length(rangemaps), halo = TRUE, xpd = TRUE)
+```
+
+The following code will get you a matrix containing the **areas of pair-wise intersection** (in the lower triangle) **and union** (in the upper triangle) of the rangemaps in this folder (the diagonal contains the area of each individual rangemap). You can provide either a character vector of file names of the individual species' range maps (e.g. in GeoPackage or in Shapefile format), or (as in the example below) a named list of SpatVector polygon objects containing the rangemaps to be compared. This can be useful especially if you previously want to process these polygons in R, e.g. to exclude extinct or introduced parts of the rangemaps (https://nc.iucnredlist.org/redlist/resources/files/1539614211-Mapping_attribute_codes_v1.16_2018.pdf).
+
+```{r, warning=FALSE, message=FALSE}
+rangemaps <- terra::split(rangemaps, "SCI_NAME")
+rangemap_matrix <- fuzzySim::pairwiseRangemaps(rangemaps)
 rangemap_matrix
 ```
 
-Instead of file names, you can provide a named list of SpatVector polygon objects containing the rangemaps to be compared. This can be useful especially if you previously want to process these polygons, e.g. to exclude extinct or introduced parts of the range (https://nc.iucnredlist.org/redlist/resources/files/1539614211-Mapping_attribute_codes_v1.16_2018.pdf).
-
-Computation can be very intensive and slow if you have many and/or large rangemaps, due to the time needed for spatial operations between maps. If your computer has more than one core that you can use, you can **increase `Ncpu`** (e.g., replace `Ncpu = 1` with `Ncpu = 3` in the command above; you can find out the number of cores in your machine by typing `parallel::detectCores()`) to get **parallel computing**. If there are many rangemaps, you should probably also **set `chunks = "decreasing"`** for the matrix to be calculated in parts and the memory cleaned between one part and the next.
-
 Once you have your `rangemap_matrix`, you can use it to **calculate pairwise similarity** between the rangemaps, using a variety of indices. Jaccard is the one used by default:
 
-```{r, eval=FALSE}
+```{r}
 rangemap_jac <- rangemapSim(rangemap_matrix)
 rangemap_jac
 ```
 
-Check out the help files of these functions (`help(pairwiseRangemaps)`; `help(rangemapSim)`) for additional options and information. And that's it! You can [contact me](https://modtools.wordpress.com/barbosa) with any suggestions or concerns, but first remember to check for updates to the package or to this tutorial at <http://fuzzysim.r-forge.r-project.org>. This tutorial was built with *RStudio* + *rmarkdown* + *knitr*. Thanks!
+You can plot a visual representation of the similarity matrix e.g. with:
+
+```{r}
+heatmap(rangemap_jac, 
+        col = hcl.colors(100, "Lajolla"),
+        breaks = quantile(rangemap_jac, seq(0, 1, 0.01)),
+        symm = TRUE,
+        distfun = function(x) dist(apply(x, 2, rank)),
+        margins = c(8, 2), 
+        cexRow = 0.9, cexCol = 0.9,
+        main = "Jaccard similarity")
+```
+
+For a more formal grouping of the rangemaps into (optionally fuzzy) chorotypes, you can try the [RMacoqui package](https://rmacoqui.r-forge.r-project.org/).
+
+Check out the help files of these functions (e.g. `help(pairwiseRangemaps)`; `help(rangemapSim)`) for additional options and information. You can [contact me](https://modtools.wordpress.com/barbosa) with any suggestions or concerns, but first remember to check for updates to the package or to this tutorial at <http://fuzzysim.r-forge.r-project.org>. This tutorial was built with *RStudio* + *rmarkdown* + *knitr*. Thanks!
 
 ### References
 Barbosa A.M. (2015) [`fuzzySim`: applying fuzzy logic to binary similarity indices in ecology]( https://doi.org/10.1111/2041-210X.12372). *Methods in Ecology and Evolution*, 6: 853-858
 
 Barbosa A.M. & Estrada A. (2016) Calcular corotipos sin dividir el territorio en OGUs: una adaptación de los índices de similitud para su utilización directa sobre áreas de distribución. In: Gómez Zotano J., Arias García J., Olmedo Cobo J.A. & Serrano Montes J.L. (eds.), [Avances en Biogeografía. Áreas de Distribución: Entre Puentes y Barreras](https://www.tundraediciones.es/index.php?option=com_virtuemart&view=productdetails&virtuemart_product_id=119&virtuemart_category_id=25&Itemid=154&lang=es), pp. 157-163. Editorial Universidad de Granada & Tundra Ediciones, Granada (Spain)
+
+Hijmans R, Brown A, Barbosa A, Cordano E, Dyba K (2026) 'terra': Spatial Data Analysis. R package version 1.9-40, <https://rspatial.org/>.
+
+IUCN (2026) The IUCN Red List of Threatened Species. Version 2026-1. https://www.iucnredlist.org. Accessed on August 27th, 2026.

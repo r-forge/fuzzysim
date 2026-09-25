@@ -1,10 +1,10 @@
 rangemapSim <- function(rangemap.matrix,
                         total.area = NULL,
                         method = c("Jaccard", "Sorensen", "Simpson", "Baroni"),
-                        diag = FALSE,
-                        upper = FALSE,
+                        diag = TRUE,
+                        upper = TRUE,
                         verbosity = 0) {
-  # version 2.2 (27 Jul 2026)
+  # version 2.3 (27 Aug 2026)
 
   # rangemap.matrix: a matrix resulting from the pairwiseRangemaps function, with the areas of the range maps in the diagonal, their pair-wise intersections in the lower triangle, and their pair-wise unions in the upper triangle
   # total.area: total size of the study area, or a polygon delimiting it

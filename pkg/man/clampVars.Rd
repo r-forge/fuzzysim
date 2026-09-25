@@ -3,7 +3,9 @@
 \title{Clamp variables}
 
 \description{
-  This function is a wrapper (with additional input options) for \code{\link[terra:clamp]{terra::clamp}}, which caps each variable in a table or a (multilayer) raster to the extreme values observed in a reference (e.g. model training) dataset. Values below the reference minimum are set to that minimum (or to NA), and values above the reference maximum are set to that maximum (or NA). This may help prevent unreliable extrapolation when projecting a model beyond the training conditions.
+  This function is a wrapper (with additional input options) for \code{\link[terra:clamp]{terra::clamp}}, which caps each variable, in a table or a (multilayer) raster, to the extreme values observed in a reference (e.g. model training) dataset. Values below the reference minimum are set to that minimum (or to NA), and values above the reference maximum are set to that maximum (or NA).
+
+  Clamping may help prevent overly unreliable extrapolation when projecting a model beyond the training conditions. The trade-off is that this assumes the response remains completely flat beyond those training thresholds, which is not entirely realistic either. Thus, a "clamping mask" should normally also be computed, i.e. the difference between the model predictions obtained with the original and the clamped variables, to show where and by how much the predictions are changed by clamping.
 }
 
 \usage{
@@ -22,7 +24,7 @@
         \item a model object of class \code{\link[maxnet:maxnet]{maxnet}} or a class implemented in \code{\link[modEvA:mod2obspred]{modEvA::mod2obspred}} (except \code{\link[randomForest:randomForest]{randomForest}}, which does not store predictor values), from which the extreme training values of the predictor variables will be taken.
       }
   }
-  \item{values}{logical value (default TRUE) to pass to \code{\link[terra:clamp]{terra::clamp}}. If FALSE, 'vars' values outside the 'ref' range become NA; if TRUE, they get the extreme values found in 'ref'}
+  \item{values}{logical value to pass to \code{\link[terra:clamp]{terra::clamp}}. If FALSE, 'vars' values outside the 'ref' range become NA; if TRUE (default), they get the extreme values found in 'ref'}
 }
 
 \details{

@@ -8,9 +8,9 @@ pairwiseRangemaps <- function(rangemaps,
                               Ncpu = 1,  # parallel::parSapply if larger
                               Nchunks = 1,  # nr chunks to split results
                               subchunks = NULL,  # chunks for partial pwrm
-                              filename = paste0("rangemap_matrix_", format(Sys.time(), "%Y-%m-%d_%H:%M:%S"), ".csv")
+                              filename = paste0("rangemap_matrix_", format(Sys.time(), "%Y-%m-%d_%Hh%Mm%Ss"), ".csv")
 ) {
-  # version 2.3 (29 Jul 2026)
+  # version 2.4 (27 Aug 2026)
 
   #  if (!requireNamespace("PBSmapping", quietly = TRUE)) {
   #    stop("This function needs R package 'PBSmapping' - please install it first.", call. = FALSE)

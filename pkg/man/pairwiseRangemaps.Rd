@@ -11,15 +11,15 @@ This function takes a set of rangemaps and returns a matrix containing the areas
 pairwiseRangemaps(rangemaps, projection = NULL, diag = TRUE, unions = TRUE,
 region = NULL, buffer = FALSE, verbosity = 1, Ncpu = 1, Nchunks = 1,
 subchunks = NULL, filename = paste0(rangemap_matrix_, format(Sys.time(),
-"\%Y-\%m-\%d_\%H:\%M:\%S"), ".csv")
+"\%Y-\%m-\%d_\%Hh\%Mm\%Ss"), ".csv")
 }
 }
 \arguments{
   \item{rangemaps}{
-named list of \code{\link[terra:SpatVector]{terra::SpatVector}} polygon layers; or a character vector of filenames (in which case they will be imported with \code{\link[terra:vect]{terra::vect}}), including the extension (e.g. ".shp" or ".gpkg") and the folder paths if not in the working directory.
+named list of \code{\link[terra:SpatVector]{terra::SpatVector}} polygon layers; or a character vector of file names (in which case they will be imported with \code{\link[terra:vect]{terra::vect}}), including the extension (e.g. ".shp" or ".gpkg") and the folder paths if not in the working directory.
 }
   \item{projection}{
-DEPRECATED argument, previously required by function 'PBSmapping::importShapefile', which is now replaced with \code{\link[terra:vect]{terra::vect}}. Ignored with a message if provided. Mind that area computations are now more accurate after the implementation of geodesic algorithms, which account for the curvature of the Earth (see \code{\link[terra:expanse]{terra::expanse}}).
+DEPRECATED argument, previously required by function 'PBSmapping::importShapefile', which is now replaced with \code{\link[terra:vect]{terra::vect}}. Ignored with a message if provided. Note that area computations are now more accurate after the implementation of geodesic algorithms, which account for the curvature of the Earth (see \code{\link[terra:expanse]{terra::expanse}}).
 }
   \item{diag}{
 logical, whether to fill the diagonal of the resulting matrix with the individual area of each rangemap. The default is TRUE, and it is also automatically set to TRUE (as it is necessary) if unions = TRUE.
@@ -31,22 +31,22 @@ logical (default TRUE), whether to fill the upper triangle of the resulting matr
 optional \code{\link[terra:SpatVector]{terra::SpatVector}} polygon layer delimiting the study region. If provided, 'rangemaps' will be clipped with it using \code{\link[terra:crop]{terra::crop}} before computing areas.
 }
   \item{buffer}{
-(if \code{rangemaps} is a character vector of file names) optional logical value to pass to \code{\link[terra:makeValid]{terra::makeValid}}. The default is FALSE; try setting it to TRUE if you get topological errors, but see the \code{\link[terra:makeValid]{terra::makeValid}} help file for caveats!
+optional logical value to pass to \code{\link[terra:makeValid]{terra::makeValid}}. The default is FALSE; try setting it to TRUE if you get topological errors, but see the \code{\link[terra:makeValid]{terra::makeValid}} help file for caveats!
 }
   \item{verbosity}{
 integer number (default 1, possible values 0 to 2) indicating the volume of progress messages to display.
 }
   \item{Ncpu}{
-integer indicating the number of CPUs (central processing units) to employ if parallel computing is to be used. The default is 1, which means no parallel computing, and this is currently the recommended value, as parallelizing doesn't necessarily speed things up and spatial operations are now substantially more efficient than when this argument was introduced. You might want to increase 'Ncpu' if you have many and/or large rangemaps, the computation is taking way too long, and your machine has several cores that can be used simultaneously. You can find out the total number of cores in you machine with the \code{\link{detectCores}} function of the \pkg{\link{parallel}} package; a usually wise option is to use all cores except one (i.e., Ncpu = parallel::detectCores()-1).
+integer indicating the number of CPUs (central processing units) to employ if parallel computing is to be used. The default is 1, which means no parallel computing, and this is currently the recommended value, as parallelizing doesn't necessarily speed things up and spatial operations are now substantially more efficient than when this argument was introduced. You might want to increase 'Ncpu' if you have a very large number of rangemaps, the computation is taking way too long, and your machine has several cores that can be used simultaneously.
 }
   \item{Nchunks}{
-either an integer indicating the number of chunks of rows in which to divide the results matrix for calculations, or character "decreasing" to indicate that the matrix should be divided into chunks of decreasing number of rows (as intersections are calculated in the lower triangle, rows further down the matrix have an increasing number of intersections to compute). Note, however, that rangemap size, not rangemap number, is the main determinant of computation time. The default is 1 (no division of the matrix), which is currently the recommended value, as spatial operations are now substantially more efficient than when this argument was introduced, but you might want to increase this if you have many rangemaps and your machine is getting clogged. With chunks, each set of rows of the matrix is computed and saved to disk, and the memory is cleaned before the next chunk begins.
+either an integer indicating the number of chunks of rows in which to divide the results matrix for calculations, or character "decreasing" to indicate that the matrix should be divided into chunks of decreasing number of rows (as intersections are calculated in the lower triangle, rows further down the matrix have an increasing number of intersections to compute). Note, however, that rangemap size, not rangemap number, is the main determinant of computation time. The default is 1 (no division of the matrix), which is currently the recommended value, as spatial operations are now substantially more efficient than when this argument was introduced, but you might want to increase this if you have a very large number of rangemaps and your machine is getting clogged. With chunks, each set of rows of the matrix is computed and saved to disk, and the memory is cleaned before the next chunk begins.
 }
   \item{subchunks}{
   optional integer vector specifying which chunks to actually compute. This is useful if a previous, time-consuming run of pairwiseRangemaps() with chunks was interrupted (e.g. by a power outage) and you want to compute only the remaining chunks.
 }
   \item{filename}{
-optional character vector indicating the name of the .csv file to save the resulting matrix to. The default is e.g. "rangemap_matrix_2026-07-23_09:21:05.csv", but with the user's current timestamp. Can be set to NULL for no file export.
+optional character vector indicating the name of the .csv file to save the resulting matrix to. The default is e.g. "rangemap_matrix_2026-07-23_09h21m05s.csv", but with the user's current timestamp. Can be NULL for no file export.
 }
 }
 \value{

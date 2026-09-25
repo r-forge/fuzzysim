@@ -1,3 +1,48 @@
+# Version 4.60 -> CRAN
+#### (Committed 2026-09-25)
+
+### Modified functions:
+
+* selectAbsences
+    - fixed error when 'data' SpatVector and plot = TRUE
+
+* cleanCoords
+    - added 'legend' argument (default NA for backward compatibility)
+
+
+### Other modified files:
+
+* fuzsim.Rd
+    - mention Jaccard equivalence to Tanimoto index
+
+* fuzzyRangeChange.Rd
+    - add Details section and simple 1-0 Examples to illustrate how it works
+
+* clampVars.Rd
+    - recommend computing a clamping mask
+
+
+# Version 4.59 -> CRAN
+#### (Committed 2026-08-27)
+
+### Modified functions:
+
+* pairwiseRangemaps
+    - default 'filename' with no ':' hour separators, to avoid error on Windows
+
+* rangemapSim
+    - 'diag' and 'upper' default TRUE, to meet RMacoqui::macoqui() input requirements
+
+
+### Other modified files:
+
+* rangemapSim.Rd
+    - updated Barbosa & Estrada reference from 'in press'
+
+* pairwise_rangemaps_tutorial.Rmd
+    - updated with Alytes examples and new outputs
+
+
 # Version 4.58
 #### (Committed 2026-08-04)
 
@@ -19,7 +64,7 @@
     - 'verbosity' default 0 to avoid message repetitions
 
 * selectAbsences
-    - output plot SpatVector if 'terra' available (was incompletely implemented)
+    - output plot SpatVector if 'terra' available (was implemented incompletely)
 
 * corSelect
     - accommodate SpatRaster 'data' (pending implementation of 'sp.cols' in this case)

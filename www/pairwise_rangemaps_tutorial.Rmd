@@ -21,11 +21,23 @@ library(terra)
 library(fuzzySim)
 ```
 
-We'll need some polygon rangemaps to compare. Here we'll use the *Alytes* toad rangemaps taken from IUCN (2026) as an example.
+We'll need some polygon rangemaps to compare. Here we'll use the *Alytes* toad rangemaps taken from IUCN (2026) as an example. The code below imports the rangemap polygons and shows the first rows of their attributes table.
 
 ```{r}
-rangemaps <- terra::vect("https://github.com/AMBarbosa/fuzzySim/raw/refs/heads/master/Alytes.gpkg")
+rangemaps <- terra::vect("https://github.com/AMBarbosa/fuzzySim/raw/refs/heads/master/Alytes.fgb")
+
+head(rangemaps)
+```
+
+Notice that IUCN polygons often include areas where a species is e.g. introduced or extinct. Below we subset the rangemaps to the extant and native or reintroduced (but not introduced) parts of the species' ranges, following the meanings of the IUCN attribute columns at https://nc.iucnredlist.org/redlist/resources/files/1539614211-Mapping_attribute_codes_v1.16_2018.pdf:
+
+```{r}
+rangemaps <- subset(rangemaps, rangemaps$PRESENCE == 1 & rangemaps$ORIGIN %in% c(1, 2))
+
+rangemaps <- aggregate(rangemaps, "SCI_NAME")
+
 plot(rangemaps, col = 1:length(rangemaps), border = 1:length(rangemaps), alpha = 0.5)
+
 text(rangemaps, "SCI_NAME", col = 1:length(rangemaps), halo = TRUE, xpd = TRUE)
 ```
 
@@ -33,7 +45,9 @@ The following code will get you a matrix containing the **areas of pair-wise int
 
 ```{r, warning=FALSE, message=FALSE}
 rangemaps <- terra::split(rangemaps, "SCI_NAME")
+
 rangemap_matrix <- fuzzySim::pairwiseRangemaps(rangemaps)
+
 rangemap_matrix
 ```
 
@@ -41,6 +55,7 @@ Once you have your `rangemap_matrix`, you can use it to **calculate pairwise sim
 
 ```{r}
 rangemap_jac <- rangemapSim(rangemap_matrix)
+
 rangemap_jac
 ```
 

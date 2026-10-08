@@ -16,7 +16,7 @@ diag = TRUE, upper = TRUE, verbosity = 0)
 a matrix like the one produced by function \code{\link{pairwiseRangemaps}}, containing the areas of pairwise intersection among rangemaps in the lower triangle, individual rangemap areas in the diagonal, and pairwise union areas in the upper diagonal.
 }
   \item{total.area}{
-[if 'method' uses shared absences (as is the case of "Baroni")] \code{\link[terra:SpatVector]{terra::SpatVector}} polygon delimiting the study region (same as the 'region' argument provided to \code{\link{pairwiseRangemaps}}); or a numeric value indicating the total size of the study area, in the same units as \code{rangemap.matrix}.
+(if 'method' uses shared absences, as is the case of "Baroni") \code{\link[terra:SpatVector]{terra::SpatVector}} polygon delimiting the study region (same as the 'region' argument provided to \code{\link{pairwiseRangemaps}}); or a numeric value indicating the total size of the study area, in the same units as \code{rangemap.matrix}.
 }
   \item{method}{
 character value indicating the similarity index to use. Currently implemented indices are "Jaccard" (default), "Sorensen", "Simpson" and "Baroni".

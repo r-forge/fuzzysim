@@ -11,7 +11,7 @@ corSelect(data, sp.cols = NULL, var.cols, coeff = TRUE,
 cor.thresh = ifelse(isTRUE(coeff), 0.8, 0.05),
 select = ifelse(is.null(sp.cols), "VIF", "cor"), test = "Chisq",
 family = "auto", use = "pairwise.complete.obs", method = "pearson",
-simplif = FALSE, verbosity = 1)
+keep = NULL, simplif = FALSE, verbosity = 1)
 }
 \arguments{
   \item{data}{a data frame containing the (optionally response and) predictor variables, or a multilayer SpatRaster of the predictor variables.}
@@ -19,13 +19,14 @@ simplif = FALSE, verbosity = 1)
   \item{var.cols}{(if 'data' is a data frame) names or index numbers of the columns of 'data' that contain the predictor variables. Ignored if 'data' is a SpatRaster, in which case its \code{names()} will be used as 'var.cols'.}
   \item{coeff}{logical value (default TRUE) indicating whether two variables should be considered highly correlated based on the magnitude of their coefficient of correlation. If set to FALSE, this classification will be based instead on the p-value of the correlation, but mind that (with sufficient sample size) correlations can be statistically significant even if weak.}
   \item{cor.thresh}{if coeff=TRUE (the default): threshold value of absolute correlation coefficient (default 0.8) above which two predictor variables are considered highly correlated. If coeff=FALSE: threshold value of p-value (default 0.05) below which two predictor variables are considered highly (or significantly) correlated.}
-  \item{select}{character value indicating the criterion for excluding a variable within each highly correlated pair. Can be "VIF" (the default if 'sp.cols' is NULL), "cor" (the default if 'sp.cols' is specified), "p.value"," "AIC" or "BIC" (see Details).}
+  \item{select}{character value indicating the criterion for excluding a variable within each highly correlated pair. Can be "VIF" (the default if 'sp.cols' is NULL), "cor" (the default if 'sp.cols' is specified), "p.value", "AIC" or "BIC" (see Details).}
   \item{test}{argument to pass to the \code{\link{FDR}} function (which, in turn, passes it to \code{\link{anova}}) if test="p.value". The default is "Chisq" for back-compatibility.}
 \item{family}{If 'select' is "p.value", "AIC" or "BIC", the error distribution and (optionally) the link function to use for assessing significant / informative variables (see \code{\link{glm}} or \code{\link{family}} for details). The default "auto" automatically uses "binomial" family for response variables containing only values of 0 and 1; "poisson" for positive integer responses (i.e. count data); "Gamma" for positive non-integer; and "gaussian" (i.e., linear models) otherwise.}
   \item{use}{argument to pass to \code{\link{cor}} indicating which rows to use when there are missing values. Can be "pairwise.complete.obs" (the default here), "everything", "all.obs", "complete.obs", "na.or.complete".}
   \item{method}{argument to pass to \code{\link{cor}} specifying the correlation coefficient to use. Can be "pearson" (the default, with a recommended minimum of 30 rows of data), "kendall", or "spearman" (with a recommended minimum of 10 rows of data).}
+  \item{keep}{optional character vector indicating names of variables that should be kept, even if they do not fulfil the 'select' criterion.}
   \item{simplif}{(if 'select' is not NULL) logical (default FALSE) indicating whether to produce a simplified output, consisting only of a character vector of the names of the selected variables.}
-  \item{verbosity}{integer value indicating the amount of messages to display. The default is 1, for a medium amount of messages. Use 2 for more messages.}
+  \item{verbosity}{integer value indicating the amount of messages to display. The default is 1, for a medium amount of messages. Use 2 for more messages, or 0 for none.}
 }
 \details{
 Correlations among variables are often considered problematic in multivariate models, as they inflate the variance of coefficients and thus may bias the interpretation of the effects of those variables on the response (Legendre & Legendre 2012). Note, however, that the perceived problem often stems from misconceptions about the interpretation of multiple regression models, and that removing (albeit correlated) variables usually reduces predictive power (Morrissey & Ruxton 2018, Gregorich et al. 2021, Vanhove 2021). Removing high correlations is, however, a way of reducing the number of variables to include in a model, when the potentially meaningful variables are still numerous and no better a priori selection criterion is available.
@@ -75,6 +76,11 @@ corSelect(rotif.env, var.cols = 5:17)
 corSelect(rotif.env, sp.cols = 46, var.cols = 5:17)
 
 corSelect(rotif.env, sp.cols = 46, var.cols = 5:17, simplif = TRUE)
+
+corSelect(rotif.env, sp.cols = 46, var.cols = 5:17, simplif = TRUE, verb = 2)
+
+corSelect(rotif.env, sp.cols = 46, var.cols = 5:17, simplif = TRUE, verb = 2,
+keep = "TemperatureSeasonality")
 
 corSelect(rotif.env, sp.cols = 46, var.cols = 5:17, cor.thresh = 0.7)
 

@@ -1,5 +1,12 @@
 distPres <- function(data, sp.cols, coord.cols = NULL, id.col = NULL, dist.mat = NULL, CRS = NULL, method = "auto", suffix = "_D", p = 1, inv = TRUE, verbosity = 2) {
-  # version 2.3 (3 Fev 2025)
+  # version 2.4 (25 Nov 2026)
+
+  if (inherits(data, "SpatVector")) {
+    CRS <- terra::crs(data)
+    if (!is.null(coord.cols)) warning("'coord.cols' ignored, as 'data' is a spatial object,\n  so coordinates are taken from that")
+    data <- data.frame(data, terra::crds(data))
+    coord.cols <- c("x", "y")
+  }
 
   data <- as.data.frame(data)
 

@@ -1,5 +1,5 @@
-selectAbsences <- function(data, sp.cols, coord.cols = NULL, CRS = NULL, min.dist = NULL, max.dist = NULL, n = NULL, mult.p = NULL, bias = FALSE, bunch = FALSE, dist.mat = NULL, seed = NULL, plot = !is.null(coord.cols) || inherits(data, "SpatVector"), df = TRUE, verbosity = 2) {
-  # version 2.3 (9 Sep 2026)
+selectAbsences <- function(data, sp.cols, coord.cols = NULL, CRS = NULL, min.dist = NULL, max.dist = NULL, n = NULL, mult.p = NULL, bias = FALSE, bunch = FALSE, dist.mat = NULL, seed = NULL, plot = !is.null(coord.cols) || inherits(data, "SpatVector"), df = TRUE, verbosity = 2, ...) {
+  # version 2.4 (25 Nov 2026)
 
   if (length(sp.cols) > 1) stop("Sorry, this function is currently implemented for only one 'sp.col' at a time.")
   if (bunch == TRUE) stop("Sorry, 'bunch=TRUE' is still pending implementation.")
@@ -18,6 +18,10 @@ selectAbsences <- function(data, sp.cols, coord.cols = NULL, CRS = NULL, min.dis
 
   if (missing(plot)) {
     plot <- !is.null(coord.cols) || inherits(data_in, "SpatVector")
+  }
+
+  if (inherits(data_in, "SpatVector") && !is.null(coord.cols)) {
+    warning("'coord.cols' ignored, as 'data' is a spatial object,\n  so coordinates are taken from that")
   }
 
   abs.rows <- which(data[ , sp.cols] == 0)
@@ -40,10 +44,10 @@ selectAbsences <- function(data, sp.cols, coord.cols = NULL, CRS = NULL, min.dis
   if (select) {
     if (!is.null(min.dist) || !is.null(max.dist) || (is.logical(bias) && isTRUE(bias))) {  #  || isTRUE(bunch)
 
-      if (is.null(coord.cols)) stop("arguments 'min.dist', 'max.dist', 'bias' and 'bunch' require specifying 'coord.cols'.")
+      if (is.null(coord.cols) && !inherits(data_in, "SpatVector")) stop("arguments 'min.dist', 'max.dist', 'bias' and 'bunch' require specifying 'coord.cols'.")
 
       if (verbosity > 0) cat("\nComputing distance to presences (may take long for large datasets)...\n")
-      dist.pres <- distPres(data, sp.cols = sp.cols, coord.cols = coord.cols, inv = FALSE, dist.mat = dist.mat, CRS = CRS, verbosity = 1)[, 1]
+      dist.pres <- distPres(data_in, sp.cols = sp.cols, coord.cols = coord.cols, inv = FALSE, dist.mat = dist.mat, CRS = CRS, verbosity = 1)[, 1]
       if (verbosity > 1) cat("- Distance from input absences to presences ranges between", round(min(dist.pres[abs.rows]), 3), "and", round(max(dist.pres[abs.rows]), 3), "\n")
 
       if (!is.null(min.dist)) {
@@ -133,7 +137,7 @@ selectAbsences <- function(data, sp.cols, coord.cols = NULL, CRS = NULL, min.dis
       abs_sel <- data$rownum[data[, sp.cols] == 0]
       pres <- data$rownum[data[, sp.cols] == 1]
 
-      terra::plot(data_in[abs_in, ], pch = 20, cex = 0.1, col = "orange")
+      terra::plot(data_in[abs_in, ], pch = 20, cex = 0.1, col = "orange", ...)
       terra::points(data_in[abs_sel, ], pch = "-", col = "red")
       terra::points(data_in[pres, ], pch = "+", col = "blue")
 

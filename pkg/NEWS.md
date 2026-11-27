@@ -1,3 +1,33 @@
+# Version 4.62
+#### (Committed 2026-11-27)
+
+### Modified functions:
+
+* rangemapSim
+    - remove default value for 'method', for safety and coherence with fuzSim() and simMat()
+
+* selectAbsences
+    - fix distPres() error when bias=TRUE and 'data' SpatVector
+    - warning that 'coord.cols' ignored if 'data' SpatVector
+    - add '...' argument for plot()
+
+* distPres
+    - fix missing coordinates error when 'data' SpatVector
+    - fix missing CRS warning when 'data' SpatVector
+
+* prevalence
+    - fix code to return error (rather than attempt lengthy computation) when 1st argument not atomic vector
+
+* corSelect
+    - add 'keep' argument
+    
+
+### Other modified files:
+
+* gridRecords.Rd
+    - update example to not save + delete tile files (requires terra > 1.8.70)
+
+
 # Version 4.61
 #### (Committed 2026-10-07)
 

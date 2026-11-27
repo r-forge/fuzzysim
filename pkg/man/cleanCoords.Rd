@@ -44,7 +44,7 @@
   \item{plot}{logical value specifying whether to plot the result. The default is TRUE.}
   \item{extend}{(if plot=TRUE) numeric value specifying the proportion of the input coordinates range by which to increase the extent of the output plot. The default is 0.1, i.e. 10\%.}
   \item{legend}{(if plot=TRUE) character value specifying the location for the \code{\link{legend}}. Can be "bottomright", "bottom", "bottomleft", "left", "topleft", "top", "topright", "right" or "center". The default is NA (or you can also use NULL or "n") for no legend. Partial argument matching is used.}
-    \item{\dots}{(if plot=TRUE) some additional arguments that can be passed to \code{\link{plot}}, e.g "main" (plot title).}
+    \item{\dots}{(if plot=TRUE) some additional arguments that can be passed to \code{\link{plot}}, e.g 'main' (plot title) or 'background' (colour).}
 }
 \details{
   This function applies some basic cleaning procedures for species occurrence data, removing some of the most common errors in biodiversity databases. It is inspired by a few functions (namely 'coord_incomplete', 'coord_imprecise', 'coord_impossible', 'coord_unlikely' and 'coord_uncertain') that were present in the 'scrubr' package by Scott Chamberlain, which was archived (https://github.com/ropensci-archive/scrubr). It also implements some additional cleaning procedures, such as removal of records of absence and records older than a given year. By default it also maps the result, with the selected points (blue dots) overlaid on the excluded points (red "x").

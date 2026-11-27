@@ -1,6 +1,6 @@
-corSelect <- function(data, sp.cols = NULL, var.cols, coeff = TRUE, cor.thresh = ifelse(isTRUE(coeff), 0.8, 0.05), select = ifelse(is.null(sp.cols), "VIF", "cor"), test = "Chisq", family = "auto", use = "pairwise.complete.obs", method = "pearson", simplif = FALSE, verbosity = 1) {
+corSelect <- function(data, sp.cols = NULL, var.cols, coeff = TRUE, cor.thresh = ifelse(isTRUE(coeff), 0.8, 0.05), select = ifelse(is.null(sp.cols), "VIF", "cor"), test = "Chisq", family = "auto", use = "pairwise.complete.obs", method = "pearson", keep = NULL, simplif = FALSE, verbosity = 1) {
 
-  # version 3.9 (23 Mar 2026)
+  # version 4.0 (27 Nov 2026)
 
   if (inherits(data, "SpatRaster")) {
     if (!is.null(sp.cols)) stop ("Sorry, 'sp.col' not yet implemented for 'data' in raster layers.")
@@ -114,8 +114,14 @@ corSelect <- function(data, sp.cols = NULL, var.cols, coeff = TRUE, cor.thresh =
           targets <- bivar.mat[c(v1, v2), select, drop = FALSE]
         }  # end if bivar
 
-        if (select == "cor")  exclude <- which.min(as.matrix(abs(targets)))
-        else exclude <- which.max(as.matrix(targets))
+        n_keep <- ifelse(is.null(keep), 0, sum(keep %in% rownames(targets)))
+        if (n_keep == 2) next
+        else if (n_keep == 1) exclude <- which(!(rownames(targets) %in% keep))
+        else if (n_keep == 0) {
+          if (select == "cor") exclude <- which.min(as.matrix(abs(targets)))
+          else exclude <- which.max(as.matrix(targets))
+        }
+
         excl.name <- rownames(targets)[exclude]
         excl.ind <- match(excl.name, colnames(cor.mat))
         data.remaining <- data.remaining[ , -excl.ind, drop = FALSE]
@@ -138,7 +144,11 @@ corSelect <- function(data, sp.cols = NULL, var.cols, coeff = TRUE, cor.thresh =
           targets <- bivar.mat[c(v1, v2), select, drop = FALSE]
         }  # end if bivar
 
-        exclude <- which.max(as.matrix(targets))
+        n_keep <- ifelse(is.null(keep), 0, sum(keep %in% rownames(targets)))
+        if (n_keep == 2) next
+        else if (n_keep == 1) exclude <- which(!(rownames(targets) %in% keep))
+        else if (n_keep == 0) exclude <- which.max(as.matrix(targets))
+
         excl.name <- rownames(targets)[exclude]
         excl.ind <- match(excl.name, colnames(cor.mat.p))
         data.remaining <- data.remaining[ , -excl.ind, drop = FALSE]

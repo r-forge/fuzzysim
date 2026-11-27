@@ -12,8 +12,8 @@ Functions to compute fuzzy versions of species occurrence patterns based on pres
 \tabular{ll}{
 Package: \tab fuzzySim\cr
 Type: \tab Package\cr
-Version: \tab 4.61\cr
-Date: \tab 2026-10-07\cr
+Version: \tab 4.62\cr
+Date: \tab 2026-11-27\cr
 License: \tab GPL-3\cr
 }
 }

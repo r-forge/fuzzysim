@@ -10,7 +10,7 @@ This function takes a matrix or (optionally spatial) data frame containing speci
 selectAbsences(data, sp.cols, coord.cols = NULL, CRS = NULL, min.dist = NULL,
 max.dist = NULL, n = NULL, mult.p = NULL, bias = FALSE, bunch = FALSE,
 dist.mat = NULL, seed = NULL, plot = !is.null(coord.cols) || inherits(data, "SpatVector"),
-df = TRUE, verbosity = 2)
+df = TRUE, verbosity = 2, ...)
 }
 \arguments{
   \item{data}{a 'data.frame' or an object that can be coerced to such (e.g. a 'matrix', 'tibble', 'SpatVector' or 'sf' object) containing a column with the species' presence (1) and absence (0) records, with localities in rows; and (if distance or spatial bias are required) two columns with the spatial coordinates, x and y.}
@@ -28,6 +28,7 @@ df = TRUE, verbosity = 2)
   \item{plot}{logical value specifying whether to plot the result. The default is TRUE if 'data' is a SpatVector or if 'coord.cols' are provided, and FALSE otherwise.}
   \item{df}{logical value specifying whether to return a dataframe with the input 'data' after removal of the non-selected absences. The default is TRUE. If set to FALSE, the output is a logical vector specifying if each row of 'data' was selected or not.}
   \item{verbosity}{numeric value (default 2, for maximum) indicating the amount of messages to display. Choose 0 for no messages.}
+    \item{\dots}{(if plot=TRUE) some additional arguments that can be passed to \code{\link{plot}}, e.g 'main' (plot title) or 'background' (colour).}
 }
 \details{
 Species occurrence data typically incorporate two probability distributions: the actual probability of the species being present, and the probability of it being recorded if it was present (Merow et al. 2013). Thus, any covariation between recording probability and the predictor variables can bias the predictions of species distribution models (Yackulic et al. 2013).

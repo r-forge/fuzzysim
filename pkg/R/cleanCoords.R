@@ -16,7 +16,7 @@ cleanCoords <- function(data, coord.cols = c("decimalLongitude", "decimalLatitud
       stop ("If 'data' is of class 'SpatVector', its 'geomtype' must be 'points'.")
     data.sv.in <- data
     if (!is.null(coord.cols)) {
-      warning("'coord.cols' argument ignored, as 'data' is a spatial object,\n  so coordinates are taken from that")
+      warning("'coord.cols' ignored, as 'data' is a spatial object,\n  so coordinates are taken from that")
     }
       data <- data.frame(data.frame(data), terra::crds(data))
       last.cols <- c(ncol(data) - 1, ncol(data))

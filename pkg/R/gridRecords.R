@@ -2,10 +2,10 @@ gridRecords <- function(rst,
                         pres.coords,
                         abs.coords = NULL,
                         absences = TRUE,
-                        species = NULL,  # new
-                        na.rm = TRUE,  # new
-                        plot = FALSE, # new
-                        ...)  # new
+                        species = NULL,
+                        na.rm = TRUE,
+                        plot = FALSE,
+                        ...)
 {
 
   # version 3.93 (7 May 2026)

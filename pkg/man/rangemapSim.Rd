@@ -7,19 +7,18 @@ Pairwise similarity between rangemaps
 Calculate pairwise similarity among rangemaps from a matrix of their areas of intersection and union
 }
 \usage{
-rangemapSim(rangemap.matrix, total.area,
-method = c("Jaccard", "Sorensen", "Simpson", "Baroni"),
-diag = TRUE, upper = TRUE, verbosity = 0)
+rangemapSim(rangemap.matrix, method, total.area = NULL, diag = TRUE,
+upper = TRUE, verbosity = 0)
 }
 \arguments{
   \item{rangemap.matrix}{
 a matrix like the one produced by function \code{\link{pairwiseRangemaps}}, containing the areas of pairwise intersection among rangemaps in the lower triangle, individual rangemap areas in the diagonal, and pairwise union areas in the upper diagonal.
 }
-  \item{total.area}{
-(if 'method' uses shared absences, as is the case of "Baroni") \code{\link[terra:SpatVector]{terra::SpatVector}} polygon delimiting the study region (same as the 'region' argument provided to \code{\link{pairwiseRangemaps}}); or a numeric value indicating the total size of the study area, in the same units as \code{rangemap.matrix}.
-}
   \item{method}{
-character value indicating the similarity index to use. Currently implemented indices are "Jaccard" (default), "Sorensen", "Simpson" and "Baroni".
+character value indicating the similarity index to use. Currently implemented options are "Jaccard", "Sorensen", "Simpson" and "Baroni" (see Details and \code{\link{fuzSim}}).
+}
+  \item{total.area}{
+if 'method' uses shared absences (as is the case of "Baroni") \code{\link[terra:SpatVector]{terra::SpatVector}} polygon delimiting the study region (same as the 'region' argument provided to \code{\link{pairwiseRangemaps}}); or a numeric value indicating the total size of the study area, in the same units as \code{rangemap.matrix}.
 }
   \item{diag}{
 logical value (default TRUE) indicating whether the diagonal of the output matrix should be filled and not NA.

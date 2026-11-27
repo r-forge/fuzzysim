@@ -112,6 +112,7 @@ points(gridded_pts[ , c("x", "y")], col = gridded_pts$presence)
 gridded_pres <- gridRecords(rst = r, pres.coords = terra::crds(presences))
 
 head(gridded_pres)
+nrow(gridded_pres)
 
 
 plot(r)
@@ -149,22 +150,18 @@ points(gridded_pres_mult[gridded_pres_mult[ , 2] == 1, c("x", "y")], col = 2, pc
 points(gridded_pres_mult[gridded_pres_mult[ , 3] == 1, c("x", "y")], col = 3, pch = 3)
 
 
-# a large 'rst' may cause a crash, in which case you can grid in parts:
+# a very large 'rst' may clog the memory, in which case you can grid in parts:
+# (the following command requires terra >= 1.8.70)
 
-dir.create("gridRecords_tiles")  # creates a folder to receive the tile files
-
-terra::makeTiles(r, terra::divide(r, 2),
-                 filename = "gridRecords_tiles/tile_.tif")
-
-# give a larger 'n' to divide() if your 'rst' still crashes 'gridRecords'
-
-tiles <- terra::sprc(list.files("gridRecords_tiles", full.names = TRUE))
-
+tiles <- terra::makeTiles(r,
+                          terra::divide(is.finite(r), 2),
+                          value = "collection",
+                          filename = file.path(tempdir(), "gridrec_tile_.tif"),
+                          overwrite = TRUE)
+# [give a larger 'n' to divide() if your 'rst' still crashes 'gridRecords']
 
 par(mfrow = c(2, 2))
-
 sapply(tiles, plot)
-
 
 gridded_list <- lapply(tiles, gridRecords,
                        pres.coords = terra::crds(presences),
@@ -172,6 +169,7 @@ gridded_list <- lapply(tiles, gridRecords,
 
 gridded_pres <- do.call(rbind, unname(gridded_list))
 
-unlink("gridRecords_tiles", recursive = TRUE)  # deletes the tiles folder
+head(gridded_pres)
+nrow(gridded_pres)
 }
 }

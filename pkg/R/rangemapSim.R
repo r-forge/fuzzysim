@@ -1,13 +1,10 @@
 rangemapSim <- function(rangemap.matrix,
+                        method,
                         total.area = NULL,
-                        method = c("Jaccard", "Sorensen", "Simpson", "Baroni"),
                         diag = TRUE,
                         upper = TRUE,
                         verbosity = 0) {
-  # version 2.3 (27 Aug 2026)
-
-  # rangemap.matrix: a matrix resulting from the pairwiseRangemaps function, with the areas of the range maps in the diagonal, their pair-wise intersections in the lower triangle, and their pair-wise unions in the upper triangle
-  # total.area: total size of the study area, or a polygon delimiting it
+  # version 2.4 (19 Oct 2026)
 
   method <- match.arg(method, c("Jaccard", "Sorensen", "Simpson", "Baroni"))
 
@@ -17,7 +14,7 @@ rangemapSim <- function(rangemap.matrix,
     if (!(is.numeric(total.area) && length(total.area) == 1))
       stop("'total.area' must be either a polygon 'SpatVector' or a numeric value")
   } else {
-    if (method == "Baroni") stop ("'Baroni' method requires 'total.area' not NULL")
+    if (method == "Baroni") stop ("method = 'Baroni' requires the 'total.area' (or a polygon map) of the study region.")
   }
 
   n.rangemaps <- ncol(rangemap.matrix)

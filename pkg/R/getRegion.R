@@ -77,7 +77,7 @@ getRegion <- function(pres.coords,
   }
 
   if (nrow(pres.coords) > nrow(unique(terra::crds(pres.coords))))
-    message("NOTE: Duplicate coordinates found, which can bias distance means.\nClean dataset beforehand? (see e.g. ?cleanCoords)\n")
+    message("NOTE: Duplicate coordinates found, which can bias mean distances.\nClean dataset beforehand? (see e.g. ?cleanCoords)\n")
 
   nrow_in <- nrow(pres.coords)
   pres.coords <- pres.coords[complete.cases(terra::crds(pres.coords)), ]

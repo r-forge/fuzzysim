@@ -11,46 +11,47 @@ multGLM(data, sp.cols, var.cols, id.col = NULL, block.cols = NULL,
 family = "binomial", test.sample = 0, FDR = FALSE, test = "Chisq",
 correction = "fdr", FDR.first = TRUE, corSelect = FALSE, coeff = TRUE,
 cor.thresh = ifelse(isTRUE(coeff), 0.8, 0.05), cor.method = "pearson",
-step = TRUE, trace = 0, start = "null.model", direction = "both",
+keep = NULL, step = TRUE, trace = 0, start = "null.model", direction = "both",
 select = "AIC", trim = TRUE, Y.prediction = FALSE, P.prediction = TRUE,
 Favourability = TRUE, group.preds = TRUE, TSA = FALSE, coord.cols = NULL,
 degree = 3, verbosity = 2, test.in = "Rao", test.out = "LRT", p.in = 0.05,
 p.out = 0.1, ...)
 }
 \arguments{
-  \item{data}{a data frame in wide format (see \code{\link{splist2presabs}}) containing, in separate columns, your species' binary (0/1) occurrence data and the predictor variables.}
-  \item{sp.cols}{names or index numbers of the columns containing the species data to be modelled.}
-  \item{var.cols}{names or index numbers of the columns containing the predictor variables to be used for modelling.}
+  \item{data}{a data frame in wide format (see \code{\link{splist2presabs}}) containing, in separate columns, a species' binary (0/1) occurrence data and the predictor variables.}
+  \item{sp.cols}{characer or integer vector containing the names or index numbers of the columns containing the species data to be modelled.}
+  \item{var.cols}{characer or integer vector containing the names or index numbers of the columns containing the predictor variables to be used.}
   \item{id.col}{(optional) name or index number of column containing the row identifiers (if defined, it will be included in the output 'predictions' data frame).}
   \item{block.cols}{[UNDER IMPLEMENTATION] names or index numbers of the columns containing predictor variables to force into the model, even when a selection method is applied to the remaining variables.}
-  \item{family}{argument to be passed to the \code{\link{glm}} function; currently, only 'binomial' is implemented here.}
-  \item{test.sample}{a subset of data to set aside for subsequent model testing. Can be a value between 0 and 1 for a proportion of the data to choose randomly (e.g. 0.2 for 20\%); or an  integer number for a particular number of cases to choose randomly among the records in 'data'; or a vector of integers for the index numbers of the particular rows to set aside; or "Huberty" for his rule of thumb based on the number of variables (Huberty 1994, Fielding & Bell 1997).}
-  \item{FDR}{logical value indicating whether to do a preliminary exclusion of variables based on the false discovery rate (see \code{\link{FDR}}). The default is FALSE.}
-  \item{test}{argument to pass to the \code{\link{FDR}} function (which, in turn, passes it to \code{\link{anova}}) if FDR=TRUE. The default is currently "Chisq" for back-compatibility.}
-  \item{correction}{argument to pass to the \code{\link{FDR}} function if FDR=TRUE. The default is "fdr", but see \code{\link{p.adjust}} for other options.}
-  \item{FDR.first}{logical value indicating whether FDR exclusion (if FDR=TRUE) should be applied at the beginning. The default is TRUE. If set to FALSE (and if FDR=TRUE), FDR exclusion will be applied after 'corSelect' below.}
-  \item{corSelect}{logical value indicating whether to select among highly correlated variables using \code{\link{corSelect}}. The default is FALSE.}
-  \item{coeff}{logical value to pass to \code{\link{corSelect}} (if corSelect=TRUE) indicating whether two variables should be considered highly correlated based on the magnitude of their coefficient (rather than p-value) of correlation. The default is TRUE.}
-  \item{cor.thresh}{numerical value indicating the correlation threshold to pass to \code{\link{corSelect}} (if corSelect=TRUE).}
-  \item{cor.method}{character value to pass to \code{\link{corSelect}} (if corSelect=TRUE) specifying the correlation coefficient to use. Can be "pearson" (the default), "kendall" or "spearman".}
-  \item{step}{logical, whether to perform a stepwise selection of variables, using either the \code{\link{step}} function (if select = "AIC" or "BIC") or the \code{\link{stepwise}} function (if select = "p.value").}
-  \item{trace}{if positive, information is printed during the stepwise selection (if step=TRUE). Larger values may give more detailed information.}
-  \item{start}{character string specifying whether to start with the 'null.model' (so that variable selection starts forward) or with the 'full.model' (so selection starts backward). Used only if step=TRUE.}
-  \item{direction}{if step=TRUE, argument to be passed to \code{\link{step}} or to \code{\link{stepwise}} specifying the direction of variable selection. Can be 'forward', 'backward', or 'both' (the default).}
-  \item{select}{character string specifying the criterion for stepwise selection of variables if step=TRUE. Options are the default "AIC" (Akaike's Information Criterion; Akaike, 1973); BIC (Bayesian Information Criterion, also known as Schwarz criterion, SBC or SBIC; Schwarz, 1978); or "p.value" (Murtaugh, 2014). The first two options imply using \code{\link{step}} as the variable selection function, while the last option calls the \code{\link{stepwise}} function. If you set \code{select="p.value"}, we recommend also setting \code{trim=FALSE} to avoid mixing different significance criteria.}
-  \item{trim}{logical value indicating whether to trim off non-significant variables from the models using \code{\link{modelTrim}}. This argument is TRUE by default (for back-compatibility), and it can be used whether or not step=TRUE -- e.g. Crawley (2005, p. 208) and Crawley (2007, p. 442 and 601) recommend that \code{\link{step}} (with AIC selection) be followed by significance-based backward elimination).}
-  \item{Y.prediction}{logical value indicating whether to include output predictions in the scale of the predictor variables (type = "link" in \code{\link{predict.glm}}).}
-  \item{P.prediction}{logical, whether to include output predictions in the scale of the response variable, i.e. probability (type = "response" in \code{\link{predict.glm}}).}
-  \item{Favourability}{logical, whether to apply the \code{\link{Fav}}ourability function to remove the effect of prevalence on predicted probability (Real et al. 2006) and include its results in the output.}
-  \item{group.preds}{logical, whether to group together predictions of similar type ('Y', 'P' or 'F') in the output 'predictions' table (e.g. if FALSE: sp1_Y, sp1_P, sp1_F, sp2_Y, sp2_P, sp2_F; if TRUE: sp1_Y, , sp2_Y, sp1_P, sp2_P, sp1_F, sp2_F).}
-  \item{TSA}{logical, whether to add a trend surface analysis (calculated individually for each species) as a spatial variable in each model (with type="Y" -- see \code{\link{multTSA}} for more details). The default is FALSE. If TRUE, this spatial trend will be treated as any other variable, i.e. also considered by arguments 'FDR', 'corSelect', etc.}
-  \item{coord.cols}{argument to pass to \code{\link{multTSA}} (if TSA=TRUE).}
-  \item{degree}{argument to pass to \code{\link{multTSA}} (if TSA=TRUE).}
+  \item{family}{argument to be passed to \code{\link{glm}}; currently, only 'binomial' is implemented here.}
+  \item{test.sample}{optional subset of data to set aside for subsequent model testing. Can be a value between 0 and 1 for a proportion of the data to choose randomly (e.g. 0.2 for 20\%); or an  integer value larger than 1 for a particular number of cases to choose randomly among the rows in 'data'; or a vector of integers for the index numbers of the particular rows to set aside; or "Huberty" for his rule of thumb based on the number of variables (Huberty 1994, Fielding & Bell 1997).}
+  \item{FDR}{logical value (default FALSE) indicating whether to do a preliminary exclusion of variables based on the false discovery rate, using \code{\link{FDR}}.}
+  \item{test}{(if FDR=TRUE) argument to pass to \code{\link{FDR}} (which, in turn, passes it to \code{\link{anova}}). The default is currently "Chisq" for back-compatibility.}
+  \item{correction}{(if FDR=TRUE) argument to pass to \code{\link{FDR}}. The default is "fdr"; see \code{\link{p.adjust}} for other options.}
+  \item{FDR.first}{(if FDR=TRUE) logical value (default TRUE) indicating whether FDR exclusion should be applied at the beginning. If set to FALSE (and FDR=TRUE), FDR exclusion is applied after 'corSelect' below.}
+  \item{corSelect}{logical value (default FALSE) indicating whether to select among highly correlated variables using \code{\link{corSelect}}.}
+  \item{coeff}{(if corSelect=TRUE) logical value (default TRUE) to pass to \code{\link{corSelect}} indicating whether variables should be considered highly correlated based on the magnitude of their correlation coefficient (rather than p-value) of correlation.}
+  \item{cor.thresh}{(if corSelect=TRUE) numerical value to pass to \code{\link{corSelect}} indicating the correlation threshold to use. The default is 0.8 if coeff=TRUE, or 0.05 if p-value is used instead.}
+  \item{cor.method}{(if corSelect=TRUE) character value to pass to \code{\link{corSelect}} specifying the correlation coefficient to use. Can be "pearson" (default), "kendall" or "spearman".}
+  \item{keep}{(if corSelect=TRUE) optional character vector to pass to \code{\link{corSelect}} specifying the names of variables to keep, even if they don't fulfil the 'select' criterion for \code{\link{corSelect}}.}
+  \item{step}{logical, whether to perform a stepwise selection of variables, using either \code{\link{step}} (if select = "AIC" or "BIC") or \code{\link{stepwise}} (if select = "p.value").}
+  \item{trace}{integer value (default 1) to pass to \code{\link{step}}. If positive, information is printed during the stepwise selection (if step=TRUE). Larger values may give more detailed information.}
+  \item{start}{(if step=TRUE) character string specifying whether to start with the 'null.model' (so that variable selection starts forward) or with the 'full.model' (so selection starts backward).}
+  \item{direction}{(if step=TRUE) argument to pass to \code{\link{step}} or to \code{\link{stepwise}} specifying the direction of variable selection. Can be 'forward', 'backward', or 'both' (the default).}
+  \item{select}{character specifying the criterion for selection of variables, both among highly correlated variables (if corSelect=TRUE) and/or in stepwise selection (if step=TRUE). It can be a vector of length 2 to use different criteria for 'corSelect' and for 'step(wise)', respectively. Options are the default "AIC" (Akaike's Information Criterion; Akaike, 1973); BIC (Bayesian Information Criterion, also known as Schwarz criterion, SBC or SBIC; Schwarz, 1978); or "p.value" (Murtaugh, 2014); "cor" will also work for \code{\link{corSelect}}. "AIC" and "BIC" imply using \code{\link{step}} as the variable selection function (if step=TRUE), while "p.value" calls instead the \code{\link{stepwise}} function. If you set \code{select="p.value"} for stepwise selection, we recommend also setting \code{trim=FALSE} to avoid mixing different significance criteria.}
+  \item{trim}{logical value (default TRUE, for back-compatibility) indicating whether to trim off non-significant variables from the models, using \code{\link{modelTrim}}. Can be used whether or not step=TRUE -- e.g. Crawley (2005, p. 208) and Crawley (2007, p. 442 and 601) recommend that \code{\link{step}} (with AIC selection) be followed by significance-based backward elimination).}
+  \item{Y.prediction}{logical value (default FALSE) indicating whether to include output predictions in the scale of the predictor variables (type = "link" in \code{\link{predict.glm}}).}
+  \item{P.prediction}{logical value (default TRUE) indicating whether to include output predictions in the scale of the response variable, i.e. probability (type = "response" in \code{\link{predict.glm}}).}
+  \item{Favourability}{logical value (default TRUE) indicating whether to apply the \code{\link{Fav}}ourability function to remove the effect of prevalence on predicted probability (Real et al. 2006) and include its results in the output.}
+  \item{group.preds}{logical (default TRUE), whether to group together predictions of similar type ('Y', 'P' or 'F') in the output 'predictions' table (e.g. if FALSE: sp1_Y, sp1_P, sp1_F, sp2_Y, sp2_P, sp2_F; if TRUE: sp1_Y, , sp2_Y, sp1_P, sp2_P, sp1_F, sp2_F).}
+  \item{TSA}{logical (default FALSE), whether to add a trend surface analysis (calculated individually for each species) as a spatial variable in each model (with type="Y" -- see \code{\link{multTSA}} for more details). If TRUE, this spatial trend will be treated as any other variable, i.e. also considered by arguments 'FDR', 'corSelect', etc.}
+  \item{coord.cols}{(if TSA=TRUE) argument to pass to \code{\link{multTSA}}.}
+  \item{degree}{(if TSA=TRUE) argument to pass to \code{\link{multTSA}}.}
   \item{verbosity}{numeric value indicating the amount of messages to display, from less to more verbose; currently meaningful values are 0, 1, and 2 (the default).}
-  \item{test.in}{argument to pass to \code{\link{stepwise}} if select="p.value".}
-  \item{test.out}{argument to pass to \code{\link{stepwise}} if select="p.value".}
-  \item{p.in}{argument to pass to \code{\link{stepwise}} if select="p.value".}
-  \item{p.out}{argument to pass to \code{\link{stepwise}} if select="p.value".}
+  \item{test.in}{(if select="p.value") argument to pass to \code{\link{stepwise}}.}
+  \item{test.out}{if select="p.value") argument to pass to \code{\link{stepwise}}.}
+  \item{p.in}{if select="p.value") argument to pass to \code{\link{stepwise}}.}
+  \item{p.out}{if select="p.value") argument to pass to \code{\link{stepwise}}.}
   \item{\dots}{(for back-compatibility) additional arguments to be passed to \code{\link{modelTrim}} (if trim=TRUE).}
 }
 \details{

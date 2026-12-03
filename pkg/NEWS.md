@@ -1,3 +1,13 @@
+# Version 4.63 -> CRAN
+#### (Committed 2026-11-30)
+
+### Modified functions:
+
+* multGLM
+    - add 'keep' argument to pass to corSelect()
+    - 'select' argument can have length 2 and is passed also to corSelect()
+
+
 # Version 4.62
 #### (Committed 2026-11-27)
 

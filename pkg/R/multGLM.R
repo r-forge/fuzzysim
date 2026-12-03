@@ -1,4 +1,4 @@
-multGLM <- function(data, sp.cols, var.cols, id.col = NULL, block.cols = NULL, family = "binomial", test.sample = 0, FDR = FALSE, test = "Chisq", correction = "fdr", FDR.first = TRUE, corSelect = FALSE, coeff = TRUE, cor.thresh = ifelse(isTRUE(coeff), 0.8, 0.05), cor.method = "pearson", step = TRUE, trace = 0, start = "null.model", direction = "both", select = "AIC", trim = TRUE, Y.prediction = FALSE, P.prediction = TRUE, Favourability = TRUE, group.preds = TRUE, TSA = FALSE, coord.cols = NULL, degree = 3, verbosity = 2, test.in = "Rao", test.out = "LRT", p.in = 0.05, p.out = 0.1, ...) {
+multGLM <- function(data, sp.cols, var.cols, id.col = NULL, block.cols = NULL, family = "binomial", test.sample = 0, FDR = FALSE, test = "Chisq", correction = "fdr", FDR.first = TRUE, corSelect = FALSE, coeff = TRUE, cor.thresh = ifelse(isTRUE(coeff), 0.8, 0.05), cor.method = "pearson", keep = NULL, step = TRUE, trace = 0, start = "null.model", direction = "both", select = "AIC", trim = TRUE, Y.prediction = FALSE, P.prediction = TRUE, Favourability = TRUE, group.preds = TRUE, TSA = FALSE, coord.cols = NULL, degree = 3, verbosity = 2, test.in = "Rao", test.out = "LRT", p.in = 0.05, p.out = 0.1, ...) {
 
   # version 5.8 (13 Mar 2024)
 
@@ -31,7 +31,8 @@ multGLM <- function(data, sp.cols, var.cols, id.col = NULL, block.cols = NULL, f
     is.logical(step),
     start %in% c("null.model", "full.model"),
     direction %in% c("both", "backward", "forward"),
-    select %in% c("AIC", "BIC", "p.value"),
+    select[1] %in% c("AIC", "BIC", "p.value", "cor"),
+    select[length(select)] %in% c("AIC", "BIC", "p.value"),
     is.logical(Y.prediction),
     is.logical(P.prediction),
     is.logical(Favourability),
@@ -40,7 +41,7 @@ multGLM <- function(data, sp.cols, var.cols, id.col = NULL, block.cols = NULL, f
     is.logical(TSA)
   )
 
-  if (select == "p.value" && trim == TRUE) warning("When select='p.value', it is advisable to set trim=FALSE to avoid mixed significance criteria -- see help file for details.")
+  if (select[length(select)] == "p.value" && trim == TRUE) warning("When stepwise select='p.value', it is advisable to set trim=FALSE to avoid mixed significance criteria -- see help file for details.")
 
   data$sample <- "train"
   n <- nrow(data)  # [is.finite(data[ , sp.cols]), ]  # but this can differ among spp
@@ -177,7 +178,7 @@ multGLM <- function(data, sp.cols, var.cols, id.col = NULL, block.cols = NULL, f
     else sel.var.cols <- var.cols
 
     if (length(sel.var.cols) > 1 && isTRUE(corSelect)) {
-      corselect <- suppressMessages(corSelect(data = train.data, sp.cols = s, var.cols = sel.var.cols, coeff = coeff, cor.thresh = cor.thresh, use = "pairwise.complete.obs"))
+      corselect <- suppressMessages(corSelect(data = train.data, sp.cols = s, var.cols = sel.var.cols, coeff = coeff, cor.thresh = cor.thresh, select = select[1], keep = keep, use = "pairwise.complete.obs"))
       corsel.var.cols <- corselect$selected.var.cols
       if (verbosity > 1)  cat(length(sel.var.cols) - length(corsel.var.cols), "variable(s) excluded by 'corSelect' function\n", paste(corselect$excluded.vars, collapse = ", "), "\n\n")
       sel.var.cols <- corsel.var.cols
@@ -207,12 +208,12 @@ multGLM <- function(data, sp.cols, var.cols, id.col = NULL, block.cols = NULL, f
       n.vars.start <- length(sel.var.cols)
       # n.vars.start <- length(sel.var.cols) + length(block.cols)
 
-      if (select == "p.value") {  # NEW
+      if (select[length(select)] == "p.value") {  # NEW
         model <- stepwise(data = train.data, sp.col = response, var.cols = model.vars, family = family, direction = direction, trace = trace, test.in = test.in, test.out = test.out, p.in = p.in, p.out = p.out)
       } else {
 
-        if (select == "AIC") K <- 2
-        else if (select == "BIC") K <- log(n)
+        if (select[length(select)] == "AIC") K <- 2
+        else if (select[length(select)] == "BIC") K <- log(n)
 
         if (start == "full.model") {
 
@@ -227,7 +228,7 @@ multGLM <- function(data, sp.cols, var.cols, id.col = NULL, block.cols = NULL, f
 
       n.vars.step <- length(model$coefficients) - 1
       excluded.vars <- setdiff(colnames(data[ , sel.var.cols]), names(model$coefficients)[-1])
-      step_fun <- ifelse(select == "p.value", "stepwise", "step")
+      step_fun <- ifelse(select[length(select)] == "p.value", "stepwise", "step")
       if (verbosity > 1)  cat(n.vars.start - n.vars.step, " variable(s) excluded by '", step_fun, "' function\n", paste(excluded.vars, collapse = ", "), "\n\n", sep = "")
     } else model <- eval(model.expr, envir = train.data)
 
